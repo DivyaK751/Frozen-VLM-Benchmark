@@ -8,7 +8,7 @@
   "epochs": 1,
   "micro_batch_size": 16,
   "grad_accum": 8,
-  "lr_projector": 2e-5,
+  "lr_projector": 1e-4,
   "lr_lora": 2e-4,
   "warmup_ratio": 0.03,
   "lora": true,

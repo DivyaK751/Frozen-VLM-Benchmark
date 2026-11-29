@@ -172,10 +172,10 @@ def test_configs_load_and_cli_overrides():
     e1, e2, e3 = (TrainConfig.from_json(REPO / "configs" / f) for f in
                   ("e1_stage1.json", "e2_stage2_projector.json", "e3_stage2_lora.json"))
     assert e1.stage == 1 and e2.stage == e3.stage == 2
-    # E2 and E3 must differ only in LoRA settings, output dir and name
+    # E2 and E3 must differ only in LoRA settings, output dir and name; the micro-batch split may differ (memory), the effective batch may not
     d2, d3 = e2.to_dict(), e3.to_dict()
     diff = {k for k in d2 if d2[k] != d3[k]}
-    assert diff <= {"name", "output_dir", "lora", "lora_rank", "lora_alpha", "lora_dropout", "lr_lora"}, diff
+    assert diff <= {"name", "output_dir", "lora", "lora_rank", "lora_alpha", "lora_dropout", "lr_lora", "micro_batch_size", "grad_accum"}, diff
     assert e2.effective_batch() == e3.effective_batch()
     # command-line override path
     sys.path.insert(0, str(REPO / "scripts"))
