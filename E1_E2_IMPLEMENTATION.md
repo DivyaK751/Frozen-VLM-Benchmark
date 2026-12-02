@@ -20,9 +20,9 @@ Ablation: LoRA rank 4 and 64. Benchmarks: ScienceQA-IMG (test), TextVQA (val), P
 | E2 seed 0 | ✅ done | `runs/e2_seed0_lr1e-4` (evaluate it as `--name e2_seed0`) |
 | E2 seed 1 | ✅ done | `runs/e2_seed1` |
 | Zero-shot baseline, E2 evaluation, E2 describe outputs | to do (no-LoRA owner) | `eval/` |
-| **E3 seeds 0 and 1** | **to do** (needs micro-batch tuning first, §6) | `runs/e3_seed0`, `runs/e3_seed1` |
-| E0 (text-only control) | to do (needs tuning, §6) | `runs/e0` |
-| Ablation: LoRA rank 4 and 64 | to do | `runs/a1_rank4`, `runs/a2_rank64` |
+| E3 seeds 0 and 1 | ✅ done (Dec 2, 4 × 32) | `runs/e3_seed0`, `runs/e3_seed1` |
+| E0 (text-only control) | ✅ done (Dec 2, 8 × 16) | `runs/e0` |
+| Ablation: LoRA rank 4 and 64 | ✅ done (Dec 2, α = 2 × rank, 4 × 32) | `runs/a1_rank4`, `runs/a2_rank64` |
 | E3 / E0 / ablation evaluation, E3 describe outputs | to do | `eval/` |
 
 ## 3. Decisions already made (do not change without the team)
@@ -37,7 +37,11 @@ Ablation: LoRA rank 4 and 64. Benchmarks: ScienceQA-IMG (test), TextVQA (val), P
   Values tested: {2e-5, 1e-4} only.
 - **Micro-batch is a memory setting, not a hyperparameter.** `micro_batch_size × grad_accum` must equal **128**; the split may differ
   between runs (the loss is token-normalised, so 8 × 16 and 4 × 32 give the same update; `tests/test_train.py` checks the product).
-  E2 uses 8 × 16. E3 and E0 configs still say 16 × 8, which **does not fit** in 40 GB: tune first (§6).
+  E2 uses 8 × 16, E3 and the ablation 4 × 32, E0 8 × 16 (measured Nov 30, §6.1).
+- **Ablation `lora_alpha` = 2 × rank** (8 for rank 4, 128 for rank 64), so α/rank = 2 as in E3 (rank 16, α 32) and only the rank
+  (capacity) changes. Keeping α = 32 would change the LoRA scale 16-fold between rank 4 (×8) and rank 64 (×0.5) and confound rank
+  with step size. Caveat for the report: rsLoRA (Kalajdzievski, 2023) argues the scale should go as 1/√rank, so no choice separates
+  capacity from update size perfectly.
 - Seeds {0, 1} for E2 and E3. For E2, the seed changes only the batch order (projector starts from E1, no LoRA, no dropout).
 - 169 visual tokens everywhere; gray image as the main blank-image test; greedy decoding.
 
@@ -49,8 +53,18 @@ Ablation: LoRA rank 4 and 64. Benchmarks: ScienceQA-IMG (test), TextVQA (val), P
 | E2 (LR test loser) | 2e-5 | 0 | 1.73098 | 1.74 | 1.15 h | 31.21 GB |
 | **E2 seed 0** | 1e-4 | 0 | **1.68605** | 1.70 | 1.17 h | 31.21 GB |
 | **E2 seed 1** | 1e-4 | 1 | **1.68268** | 1.71 | 1.15 h | 31.21 GB |
+| **E3 seed 0** (r 16, α 32) | 1e-4 / 2e-4 | 0 | **1.46841** | 1.49 | 2.91 h | 22.33 GB |
+| **E3 seed 1** (r 16, α 32) | 1e-4 / 2e-4 | 1 | **1.46422** | 1.48 | 2.50 h† | 22.34 GB |
+| **E0** text only (r 16, α 32) | – / 2e-4 | 0 | **1.51043** | 1.53 | 1.40 h | 36.09 GB |
+| **A1** (r 4, α 8) | 1e-4 / 2e-4 | 0 | **1.52192** | 1.54 | 2.45 h† | 22.17 GB |
+| **A2** (r 64, α 128) | 1e-4 / 2e-4 | 0 | **1.41509** | 1.44 | 2.87 h | 22.97 GB |
 
-The learning-rate effect (0.045) is about 13× the seed-to-seed difference (0.0034). No run was preempted.
+The learning-rate effect (0.045) is about 13× the seed-to-seed difference (0.0034). No E1/E2 run was preempted.
+
+LoRA runs (Dec 2; LR = projector / LoRA): † = Spot-preempted and resumed (E3 seed 1 from step 100, A1 from step 200), so the time is the
+last session only. E3 is ~8.6 s/step at micro-batch 4 (E2: 3.3 s/step at 8). Training loss only, not benchmark results: E3 − E2 ≈ −0.22
+(≈ 50× the E3 seed spread of 0.004); rank 4 → 16 → 64 gives 1.522 → 1.466 → 1.415. E0 (no images) ends below E2, so part of E3's lower
+loss may be language style rather than image use: the blank-image tests (H3) check this.
 
 ## 5. Google Cloud: access and setup
 
@@ -99,18 +113,32 @@ If 8 is too big, try 4 (then `--grad_accum 32`) or `--gradient_checkpointing tru
 
 Then put the chosen values into the config (`micro_batch_size`, `grad_accum`, product 128), run the tests, commit, so the repo records them.
 
+**Results (Nov 30, 30 steps on the pilot, Spot A100 40 GB; outputs in `runs/tune*`):**
+
+| Run | Micro-batch | Pilot peak | Predicted worst (full data) | Verdict |
+|---|---|---|---|---|
+| E3, rank 16 | 8 | 33.80 GB | 42.4 GB | too big |
+| E3, rank 64 | 8 | 34.39 GB | 43.1 GB | too big |
+| E0 | 16 | out of memory on the pilot (in the loss over the 151K-token vocabulary) | — | too big |
+| **E3, rank 16** | **4** (× 32) | 17.25 GB | 21.4 GB | **chosen** (E3 and rank 4) |
+| **E3, rank 64** | **4** (× 32) | 17.69 GB | 21.9 GB | **chosen** |
+| **E0** | **8** (× 16) | 27.41 GB | ≈ 35.8 GB* | **chosen**, closest to the limit |
+
+*E0 has no image tokens, so its padded lengths grow by about 1.33 (≈ 960 / 720), not 1.27. If E0 runs out of memory on the full data, rerun
+the same command with `--micro_batch_size 4 --grad_accum 32` and a new output dir.
+
 ### 6.2 Full runs (about 1.3 h each; run seeds at the same time; do not edit the repo between launches)
 
 ```bash
 SPOT=1 bash scripts/cloud/launch_vertex.sh run e3s0 stage2 -- python scripts/train.py --config configs/e3_stage2_lora.json --seed 0 --init_projector /gcs/build-a-small-vlm-data/runs/e1_stage1/final/projector.pt --output_dir /gcs/build-a-small-vlm-data/runs/e3_seed0
 SPOT=1 bash scripts/cloud/launch_vertex.sh run e3s1 stage2 -- python scripts/train.py --config configs/e3_stage2_lora.json --seed 1 --init_projector /gcs/build-a-small-vlm-data/runs/e1_stage1/final/projector.pt --output_dir /gcs/build-a-small-vlm-data/runs/e3_seed1
 SPOT=1 bash scripts/cloud/launch_vertex.sh run e0 stage2 -- python scripts/train.py --config configs/e0_text_only_lora.json --output_dir /gcs/build-a-small-vlm-data/runs/e0
-SPOT=1 bash scripts/cloud/launch_vertex.sh run a1r4 stage2 -- python scripts/train.py --config configs/e3_stage2_lora.json --lora_rank 4 --init_projector /gcs/build-a-small-vlm-data/runs/e1_stage1/final/projector.pt --output_dir /gcs/build-a-small-vlm-data/runs/a1_rank4
-SPOT=1 bash scripts/cloud/launch_vertex.sh run a2r64 stage2 -- python scripts/train.py --config configs/e3_stage2_lora.json --lora_rank 64 --init_projector /gcs/build-a-small-vlm-data/runs/e1_stage1/final/projector.pt --output_dir /gcs/build-a-small-vlm-data/runs/a2_rank64
+SPOT=1 bash scripts/cloud/launch_vertex.sh run a1r4 stage2 -- python scripts/train.py --config configs/e3_stage2_lora.json --lora_rank 4 --lora_alpha 8 --init_projector /gcs/build-a-small-vlm-data/runs/e1_stage1/final/projector.pt --output_dir /gcs/build-a-small-vlm-data/runs/a1_rank4
+SPOT=1 bash scripts/cloud/launch_vertex.sh run a2r64 stage2 -- python scripts/train.py --config configs/e3_stage2_lora.json --lora_rank 64 --lora_alpha 128 --init_projector /gcs/build-a-small-vlm-data/runs/e1_stage1/final/projector.pt --output_dir /gcs/build-a-small-vlm-data/runs/a2_rank64
 ```
 
 - `--init_projector` is required: the configs point at a local path that does not exist on the cloud machine. E0 has no projector.
-- **Open decision for the ablation:** keep `lora_alpha` 32 for ranks 4 and 64, or scale it (α = 2 × rank)? Decide and record before running.
+- **Ablation alpha (decided):** α = 2 × rank, passed explicitly with `--lora_alpha` (the config default is 32). See §3.
 - Each output dir must be **new** (the trainer resumes from any checkpoint it finds there).
 - Expected: setup ~9 min (staging COCO ~4.6 min), then 1,232 steps. E2 took 3.3–3.4 s/step; LoRA will be somewhat slower.
 
@@ -155,6 +183,6 @@ Re-running skips finished benchmarks (safe on Spot). The datasets come from the 
 
 ## 10. Open items
 
-1. Ablation `lora_alpha` choice (§6.2). 2. E3 / E0 micro-batch (§6.1). 3. Abstract updates: projector LR choice and how it was chosen,
+1. ~~Ablation `lora_alpha` choice~~ (decided: α = 2 × rank, §3). 2. ~~E3 / E0 micro-batch~~ (done, §6.1). 3. Abstract updates: projector LR choice and how it was chosen,
 1 epoch / 1,232 steps, cost table, credit wording (each project spends its own billing account's credit), role list, "own harness" wording.
 4. Course dates (slides Dec 8, report Dec 18; unconfirmed). 5. Analysis script for H1–H3.
