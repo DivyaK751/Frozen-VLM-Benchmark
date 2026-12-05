@@ -183,7 +183,7 @@ def subset_indices_from(indices, n, seed=0):
 
 
 TASKS = {
-    "scienceqa": Task("scienceqa", 16, load_scienceqa, sqa_prompt, sqa_score),
+    "scienceqa": Task("scienceqa", 32, load_scienceqa, sqa_prompt, sqa_score),
     "textvqa": Task("textvqa", 32, load_textvqa, textvqa_prompt, textvqa_score),
     "pope": Task("pope", 16, load_pope, pope_prompt, pope_score),
     "describe": Task("describe", 200, load_pope, describe_prompt, lambda out, meta: {}, scored=False),
