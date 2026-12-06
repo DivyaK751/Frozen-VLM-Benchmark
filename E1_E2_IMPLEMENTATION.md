@@ -1,6 +1,6 @@
 # E1 and E2: what was done and decided, and how to run E3, E0, the ablation and evaluation
 
-*Last updated Nov 29, 2026, after E1 and E2 (both seeds) finished. Written for teammates and for any AI assistant helping them.
+*Last updated Dec 5, 2026, after the evaluation pilot and all POPE runs (§8). Written for teammates and for any AI assistant helping them.
 Read this first; details live in `abstract.md`, `TRAINING.md`, `EVAL.md`, `GCP_RUNBOOK.md`.*
 
 ## 1. The project in one paragraph
@@ -19,11 +19,13 @@ Ablation: LoRA rank 4 and 64. Benchmarks: ScienceQA-IMG (test), TextVQA (val), P
 | Stage 2 projector learning-rate test | ✅ done: **1e-4** chosen | `runs/e2_seed0_lr2e-5` (loser, keep for the report) |
 | E2 seed 0 | ✅ done | `runs/e2_seed0_lr1e-4` (evaluate it as `--name e2_seed0`) |
 | E2 seed 1 | ✅ done | `runs/e2_seed1` |
-| Zero-shot baseline, E2 evaluation, E2 describe outputs | to do (no-LoRA owner) | `eval/` |
 | E3 seeds 0 and 1 | ✅ done (Dec 2, 4 × 32) | `runs/e3_seed0`, `runs/e3_seed1` |
 | E0 (text-only control) | ✅ done (Dec 2, 8 × 16) | `runs/e0` |
 | Ablation: LoRA rank 4 and 64 | ✅ done (Dec 2, α = 2 × rank, 4 × 32) | `runs/a1_rank4`, `runs/a2_rank64` |
-| E3 / E0 / ablation evaluation, E3 describe outputs | to do | `eval/` |
+| Evaluation pilot (E2 seed 0, 256 questions per benchmark) | ✅ done (Dec 4, §8.1) | `eval_pilot/pilot_e2s0/` |
+| **POPE, all 8 models (18 model × mode runs)** | ✅ done (Dec 5, Vinod, §8.2–8.3) | `eval/<name>/<mode>/pope.jsonl`; analysis in `results/pope_analysis.*` |
+| ScienceQA and TextVQA, all models | to do | `eval/<name>/<mode>/{scienceqa,textvqa}.jsonl` |
+| Describe outputs (50 each, E2 and E3 seed 0) | to do | `eval/<name>/image/describe.jsonl` |
 
 ## 3. Decisions already made (do not change without the team)
 
@@ -157,18 +159,100 @@ After the job ends: `gcloud storage cat gs://build-a-small-vlm-data/runs/NAME/fi
 gcloud storage cat gs://build-a-small-vlm-data/runs/NAME/train_log.jsonl | awk -F'"loss": ' '{split($2,a,","); split($0,s,"\"step\": "); split(s[2],b,","); if (b[1]>=1140 && b[1]<=1230) {n++; t+=a[1]; print b[1], a[1]}} END {printf "mean over %d lines = %.5f\n", n, t/n}'
 ```
 
-## 8. Evaluation (not run yet)
+## 8. Evaluation
+
+Done so far: the pilot (§8.1) and POPE for all models (§8.2–8.3, Vinod). To do: ScienceQA and TextVQA for all models, and the describe
+outputs. Every full run must use commit **10c463a or later** (§8.1: ScienceQA token limit); check with `git log --oneline -1` before
+launching. Re-running skips finished benchmarks (safe on Spot). Every model answers the same questions, so all comparisons are paired.
+
+### 8.1 Pilot (Dec 4) and the one decision it led to
+
+E2 seed 0, `image`, **256 questions per benchmark** (64 was too few: 4 batches, and the printed time rounds to 0.1 min). Job 344503183692791808,
+output `eval_pilot/pilot_e2s0/image/`.
 
 ```bash
-# pilot first (64 questions per benchmark): checks that the datasets load and measures eval time
-SPOT=1 bash scripts/cloud/launch_vertex.sh run eval_pilot none -- python scripts/evaluate.py --run_dir /gcs/build-a-small-vlm-data/runs/e2_seed0_lr1e-4 --name pilot_e2s0 --max_samples 64 --modes image --out_dir /gcs/build-a-small-vlm-data/eval_pilot
-# full: E2/E3 in all three modes; E0 and zero-shot only no_image (the default for models without a projector)
-SPOT=1 bash scripts/cloud/launch_vertex.sh run eval_e3s0 none -- python scripts/evaluate.py --run_dir /gcs/build-a-small-vlm-data/runs/e3_seed0 --name e3_seed0 --modes image gray no_image --out_dir /gcs/build-a-small-vlm-data/eval
-SPOT=1 bash scripts/cloud/launch_vertex.sh run eval_zs none -- python scripts/evaluate.py --name zeroshot_text_only --out_dir /gcs/build-a-small-vlm-data/eval
-# describe outputs for hand inspection: add --benchmarks describe
+SPOT=1 bash scripts/cloud/launch_vertex.sh run eval_pilot none -- python scripts/evaluate.py --run_dir /gcs/build-a-small-vlm-data/runs/e2_seed0_lr1e-4 --name pilot_e2s0 --max_samples 256 --modes image --out_dir /gcs/build-a-small-vlm-data/eval_pilot
 ```
 
-Re-running skips finished benchmarks (safe on Spot). The datasets come from the Hugging Face Hub and have never been downloaded by this code.
+- All three Hub datasets load and parse. The image path works: E2 reads real text in TextVQA images ("Dakota Digital", "Gum Plus").
+- **E2 answers in full sentences**, ignoring "Answer with the option's letter" / "single word or phrase": format failures ScienceQA 37%
+  (e.g. "The capital of Nevada is Carson City."), POPE 35% ("There is a cup in the image."), TextVQA 13% (> 10 words; 157 of 256 answers
+  are longer than 3 words, and a correct sentence scores 0 under VQA accuracy). E2's LLM is frozen, so the style must come from the
+  visual prefix (inference, not tested).
+- Time per 256 questions: ScienceQA ~0.3 min, TextVQA ~0.3 min, POPE ~0.2 min; download + load before each: ~68 s (incl. model load),
+  ~83 s, < 10 s.
+- **Decision (Dec 4): keep the lmms-eval prompts** (comparability with published numbers; the verbosity is itself a finding) and
+  **raise ScienceQA `max_new_tokens` 16 → 32** (commit **10c463a**, `src/eval/tasks.py`). About 2% of ScienceQA answers were cut before
+  naming an option. Decoding is greedy, so the first 16 tokens and the strict score are unchanged; 32 lets a later lenient re-scoring
+  (matching the option text) see the answer. POPE (16) and TextVQA (32) unchanged. Scoring rules can change later without a GPU (raw
+  outputs are saved); prompts and token limits cannot.
+
+### 8.2 POPE runs (Dec 5, commit 10c463a)
+
+One job per model, all launched in parallel. `G=/gcs/build-a-small-vlm-data`; E2 seed 1 shown, the others differ only in name, run dir and modes:
+
+```bash
+SPOT=1 bash scripts/cloud/launch_vertex.sh run pope_e2s1 none -- python scripts/evaluate.py --run_dir $G/runs/e2_seed1 --name e2_seed1 --benchmarks pope --modes image gray no_image --out_dir $G/eval
+```
+
+| Job name | `--name` | Modes | Job ID |
+|---|---|---|---|
+| pope_e2s0 | e2_seed0 (run dir `e2_seed0_lr1e-4`) | image, gray, no_image | 4945686667051663360 |
+| pope_e2s1 | e2_seed1 | image, gray, no_image | 5613626786786050048 |
+| pope_e3s0 | e3_seed0 | image, gray, no_image | 7180879457110982656 |
+| pope_e3s1 | e3_seed1 | image, gray, no_image | 8307905263860449280 |
+| pope_e0 | e0 | no_image | 354548321924153344 |
+| pope_zs | zeroshot_text_only (no `--run_dir`) | no_image | 5700321079612932096 |
+| pope_a1r4 | a1_rank4 | image, gray | 5961529858000420864 |
+| pope_a2r64 | a2_rank64 | image, gray | 4778209055908823040 |
+
+- `gray` was added for the two ablations (planned: `image` only); it costs ~6 min each and gives H3 two more points.
+- Time per mode (9,000 questions): `image` ~5.6 min, `gray` ~5.5 min, `no_image` 1.2 min (E2, zero-shot) or 4.5–4.7 min (E3, E0: longer
+  answers). E2 seed 0's job ran 13.6 min in all. Fixed cost inside an eval job is ~1 min (model load); waits for a Spot machine were
+  2.5–12 min. So separate parallel jobs work well; chaining models into one job was not needed (and is untested).
+- All POPE runs together: about 1.5 A100-hours.
+
+### 8.3 POPE results
+
+Reproduce on a laptop (no GPU, about a minute):
+
+```bash
+gcloud storage rsync -r gs://build-a-small-vlm-data/eval ../eval_local
+python scripts/analyze_pope.py --eval_dir ../eval_local > ../pope_analysis.txt
+```
+
+Its full output is committed as `results/pope_analysis.txt` and `results/pope_analysis.json`. Two scorings of the same saved answers:
+**strict** (the main score, abstract §7: the answer must begin with yes/no, anything else is a format failure and counts as wrong) and
+**lenient** (LLaVA's `eval_pope.py` rule: first sentence; "no"/"not" → no, else yes; so "There is a cup in the image." = yes). Only E2 has
+format failures; for every other model the two scorings are identical. CIs: 95% bootstrap over the 9,000 items, 1,000 resamples, mean
+over seeds, paired comparisons.
+
+All of POPE, `image` mode (text-only models: `no_image`). POPE is exactly half yes, so **always answering yes gives accuracy 0.500,
+F1 0.667**.
+
+| Model | Lenient accuracy [95% CI] | Lenient F1 | Yes-rate | Strict accuracy |
+|---|---|---|---|---|
+| **Rank 64** | **0.574** [0.564, 0.584] | 0.699 | 91.7% | 0.574 |
+| Rank 4 | 0.518 [0.508, 0.529] | 0.675 | 98.2% | 0.518 |
+| E2 (2 seeds) | 0.516 [0.507, 0.526] | 0.672 | 97.6% | 0.305 (36–38% format failures) |
+| E3 (2 seeds) | 0.501 [0.492, 0.512] | 0.667 | 99.9% | 0.501 |
+| E0 | 0.500 [0.490, 0.510] | 0.667 | 100% | 0.500 |
+| Zero-shot | 0.498 [0.487, 0.508] | 0.660 | 97.6% | 0.498 |
+
+1. **Sanity check passed:** E2 `no_image` equals zero-shot Qwen to every digit (0.4977 / 0.6596 / 0.9757, both seeds), as it must: the
+   projector is unused there and the LLM is frozen.
+2. **Every model is near "always yes".** Only rank 64 is clearly above the floor. This matches reports for the original LLaVA on POPE
+   (yes in 95–99% of answers, accuracy about 50–54%).
+3. **H2 (E2 hallucinates more than E3) is not supported.** E3 − E2: strict F1 +0.218, accuracy +0.197, yes-rate +0.393; lenient F1
+   −0.005 [−0.007, −0.003], accuracy −0.015, yes-rate +0.023 [0.020, 0.026]; adversarial F1 −0.002 (n.s.). The strict gap is answer
+   format; once format is set aside, E3 says yes slightly *more*. H1's POPE piece is the same story (strict +0.197, lenient −0.015).
+4. **The image reaches the models; the yes-habit wins.** With the real image a "no" is right 83% of the time (E2), 95% (rank 64,
+   744 "no"s) or 100% (E3 seed 0: 25, rank 4: 160); E2 without the image: 36–45%. With `gray`, E3 and the ablations never say no.
+5. **Rank 64** shows the classic POPE ordering, random 0.604 > popular 0.572 > adversarial 0.546; hallucination rate by category 63%
+   (animal) to 100% (kitchen). No clean rank trend (rank 4 0.518, rank 16 = E3 0.501, rank 64 0.574); one seed each.
+6. **H3, POPE part: blanking barely matters.** Lenient S_img − S_gray: E3 +0.001, rank 4 +0.018, E2 +0.029, rank 64 +0.074. The
+   relative drop prints exactly 1.000 for E3 and the ablations because S_gray = 0.500 = chance (x / x); for E3 its CI is [0.11, 4.9].
+   **Report the absolute drop for POPE.** Image models − E0 (lenient accuracy): E2 +0.016, E3 +0.001, rank 4 +0.018, rank 64 +0.074.
 
 ## 9. Gotchas we hit
 
@@ -180,9 +264,19 @@ Re-running skips finished benchmarks (safe on Spot). The datasets come from the 
 - `est_cost_usd` in `summary.json` uses the on-demand rate and excludes overhead; real Spot cost is lower (see Billing).
 - Git on Windows prints "LF will be replaced by CRLF" warnings: harmless.
 - `requirements.txt` leaves `torch` unpinned; record package versions for the report.
+- **Evaluation jobs are cheap to start:** ~1 min inside the job (model load); the rest of the "overhead" is waiting for a Spot machine.
+- **Two jobs writing the same `<name>/<mode>/metrics.json` at the same moment can drop one benchmark's entry** (POPE and ScienceQA for
+  the same model, say). The per-question `.jsonl` files are separate and safe, and the stats read those; `metrics.json` is a convenience.
+- **E2's strict scores are dominated by answer format** (sentences instead of yes/no or a letter). Always show lenient scores (or
+  accuracy on parsed answers) beside strict when comparing E2 with anything, as §8.3 does.
+- **The relative blank-image drop breaks down near chance:** undefined when S_img ≤ chance, and exactly 1 whenever S_gray = chance.
+- `gcloud storage cp` of `eval/*/*/pope.jsonl` into one folder overwrites files (all have the same name); use `gcloud storage rsync -r`.
 
 ## 10. Open items
 
 1. ~~Ablation `lora_alpha` choice~~ (decided: α = 2 × rank, §3). 2. ~~E3 / E0 micro-batch~~ (done, §6.1). 3. Abstract updates: projector LR choice and how it was chosen,
 1 epoch / 1,232 steps, cost table, credit wording (each project spends its own billing account's credit), role list, "own harness" wording.
-4. Course dates (slides Dec 8, report Dec 18; unconfirmed). 5. Analysis script for H1–H3.
+4. Course dates (slides Dec 8, report Dec 18; unconfirmed). 5. Analysis for H1–H3: POPE part done (`scripts/analyze_pope.py`, §8.3); the cross-benchmark parts (H1's "largest gain", H3's TextVQA
+and POPE vs ScienceQA) need ScienceQA and TextVQA. 6. Lenient ScienceQA re-scoring (match the option text in sentence answers; the
+options are not in the JSONL, so they must be joined back by question index). 7. Describe outputs (50 each, E2 and E3 seed 0).
+8. Wording for H2 in the report: "not supported" (lenient gap tiny and slightly reversed) or "reversed".
