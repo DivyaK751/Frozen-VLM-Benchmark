@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.eval.metrics import pope_breakdown  # noqa: E402
+from src.eval.lenient import pope_answer, pope_record  # noqa: E402
 from src.eval.stats import Results, bootstrap, load_records, paired_difference, relative_drop  # noqa: E402
 
 SPLITS = (None, "random", "popular", "adversarial")
@@ -39,19 +40,11 @@ MODELS = {  # label: list of run names (seeds)
 }
 
 
-def lenient_answer(output):
-    """'yes' or 'no' by the LLaVA eval_pope.py rule."""
-    words = output.split(".")[0].replace(",", "").split()
-    return "no" if ("No" in words or "no" in words or "not" in words) else "yes"
+lenient_answer = pope_answer          # the LLaVA eval_pope.py rule, shared with every analysis (src/eval/lenient.py)
 
 
 def lenient_records(records):
-    out = []
-    for r in records:
-        pred = lenient_answer(r["output"])
-        out.append({**r, "pred": pred, "score": float(pred == r["gold"]), "format_failure": False,
-                    "pred_yes": pred == "yes", "said_yes": pred == "yes"})
-    return out
+    return [pope_record(r) for r in records]
 
 
 def load_all(eval_dir):
