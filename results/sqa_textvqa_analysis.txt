@@ -1,0 +1,172 @@
+downloading lmms-lab/ScienceQA (ScienceQA-IMG, test) once for the option texts ...
+scienceqa: 18 runs, questions per run [2017]
+textvqa: 18 runs, questions per run [5000]
+pope: 18 runs, questions per run [9000]
+
+== 0. Sanity check: E2 no_image vs zero-shot (must be identical) ==
+scienceqa e2_seed0  identical outputs
+scienceqa e2_seed1  identical outputs
+textvqa   e2_seed0  identical outputs
+textvqa   e2_seed1  identical outputs
+
+== 1. Every run (one seed each): strict vs lenient ==
+bench     run                 mode        strict  fmt fail  on valid  lenient  len fail
+scienceqa a1_rank4            gray         0.292     46.9%     0.549    0.485      5.0%
+scienceqa a1_rank4            image        0.293     46.7%     0.549    0.522      4.6%
+scienceqa a2_rank64           gray         0.224     54.1%     0.489    0.457      7.5%
+scienceqa a2_rank64           image        0.212     55.4%     0.476    0.466      9.8%
+scienceqa e0                  no_image     0.421     11.7%     0.477    0.463      1.0%
+scienceqa e2_seed0            gray         0.302     36.3%     0.474    0.476      3.0%
+scienceqa e2_seed0            image        0.344     35.0%     0.529    0.532      2.5%
+scienceqa e2_seed0            no_image     0.504      9.9%     0.559    0.511      7.8%
+scienceqa e2_seed1            gray         0.291     37.8%     0.468    0.469      3.3%
+scienceqa e2_seed1            image        0.337     36.6%     0.532    0.533      2.5%
+scienceqa e2_seed1            no_image     0.504      9.9%     0.559    0.511      7.8%
+scienceqa e3_seed0            gray         0.282     45.5%     0.516    0.487      3.6%
+scienceqa e3_seed0            image        0.275     47.1%     0.521    0.511      5.7%
+scienceqa e3_seed0            no_image     0.282     42.5%     0.491    0.490      3.2%
+scienceqa e3_seed1            gray         0.331     33.8%     0.500    0.468      3.7%
+scienceqa e3_seed1            image        0.277     43.2%     0.488    0.494      4.8%
+scienceqa e3_seed1            no_image     0.292     39.3%     0.480    0.497      2.2%
+scienceqa zeroshot_text_only  no_image     0.504      9.9%     0.559    0.511      7.8%
+textvqa   a1_rank4            gray         0.001     14.3%     0.001    0.080     14.3%
+textvqa   a1_rank4            image        0.046     11.3%     0.052    0.268     11.3%
+textvqa   a2_rank64           gray         0.001     19.1%     0.001    0.082     19.1%
+textvqa   a2_rank64           image        0.010     18.3%     0.012    0.296     18.3%
+textvqa   e0                  no_image     0.012     11.1%     0.013    0.076     11.1%
+textvqa   e2_seed0            gray         0.016     26.2%     0.022    0.065     26.2%
+textvqa   e2_seed0            image        0.068     12.3%     0.078    0.182     12.3%
+textvqa   e2_seed0            no_image     0.049      1.7%     0.050    0.053      1.7%
+textvqa   e2_seed1            gray         0.019     24.9%     0.025    0.064     24.9%
+textvqa   e2_seed1            image        0.068     12.1%     0.077    0.180     12.1%
+textvqa   e2_seed1            no_image     0.049      1.7%     0.050    0.053      1.7%
+textvqa   e3_seed0            gray         0.000     18.0%     0.001    0.080     18.0%
+textvqa   e3_seed0            image        0.013     16.7%     0.016    0.288     16.7%
+textvqa   e3_seed0            no_image     0.008     15.5%     0.009    0.080     15.5%
+textvqa   e3_seed1            gray         0.001     17.7%     0.001    0.082     17.7%
+textvqa   e3_seed1            image        0.020     15.8%     0.023    0.290     15.8%
+textvqa   e3_seed1            no_image     0.009     15.4%     0.010    0.081     15.4%
+textvqa   zeroshot_text_only  no_image     0.049      1.7%     0.050    0.053      1.7%
+  (ScienceQA chance is the mean of 1/number of options; TextVQA chance is 0. TextVQA 'fmt fail' = empty or >10 words, and counts as scored, not as wrong)
+
+== 2. Models, image mode (text-only models: no_image), mean over seeds, 95% CI ==
+model      bench                        strict                 lenient
+E2         scienceqa      0.341 [0.320, 0.360]    0.532 [0.510, 0.553]
+E2         textvqa        0.068 [0.061, 0.075]    0.181 [0.171, 0.192]
+E3         scienceqa      0.276 [0.258, 0.294]    0.502 [0.481, 0.522]
+E3         textvqa        0.016 [0.013, 0.020]    0.289 [0.278, 0.300]
+E0         scienceqa      0.421 [0.400, 0.444]    0.463 [0.441, 0.485]
+E0         textvqa        0.012 [0.009, 0.015]    0.076 [0.069, 0.083]
+zero-shot  scienceqa      0.504 [0.481, 0.526]    0.511 [0.489, 0.532]
+zero-shot  textvqa        0.049 [0.043, 0.055]    0.053 [0.047, 0.059]
+rank 4     scienceqa      0.293 [0.273, 0.312]    0.522 [0.500, 0.542]
+rank 4     textvqa        0.046 [0.041, 0.052]    0.268 [0.255, 0.279]
+rank 64    scienceqa      0.212 [0.194, 0.230]    0.466 [0.442, 0.486]
+rank 64    textvqa        0.010 [0.007, 0.013]    0.296 [0.285, 0.308]
+
+== 3. H1: E3 minus E2, image mode (paired, mean over 2 seeds each), accuracy ==
+   H1 predicts E3 - E2 > 0 on every benchmark, largest on ScienceQA
+strict  scienceqa     -0.064 [-0.082, -0.045]   significant
+strict  textvqa       -0.052 [-0.058, -0.045]   significant
+strict  pope             0.197 [0.188, 0.205]   significant
+lenient scienceqa     -0.030 [-0.051, -0.008]   significant
+lenient textvqa          0.108 [0.097, 0.118]   significant
+lenient pope          -0.015 [-0.018, -0.012]   significant
+-- largest gain: (E3 - E2 on ScienceQA) minus (E3 - E2 on the other benchmark); H1 predicts > 0 --
+strict  ScienceQA - textvqa     -0.013 [-0.032, 0.007]   n.s.
+strict  ScienceQA - pope       -0.261 [-0.280, -0.239]   significant
+lenient ScienceQA - textvqa    -0.138 [-0.160, -0.115]   significant
+lenient ScienceQA - pope        -0.015 [-0.036, 0.006]   n.s.
+
+== 4. H3: what the image adds, S_img - S_gray (paired), and the chance-normalised relative drop ==
+   relative drop = (S_img - S_gray) / (S_img - chance); undefined when S_img is not above chance
+strict  scienceqa  E2        S_img - S_gray = 0.044 [0.022, 0.064]   significant   relative = nan [4.114, 193.958] (left out 944/1000)
+strict  scienceqa  E3        S_img - S_gray = -0.030 [-0.043, -0.017]   significant   relative = nan [nan, nan] (left out 1000/1000)
+strict  scienceqa  rank 4    S_img - S_gray = 0.001 [-0.016, 0.019]   n.s.   relative = nan [nan, nan] (left out 1000/1000)
+strict  scienceqa  rank 64   S_img - S_gray = -0.012 [-0.024, 0.000]   n.s.   relative = nan [nan, nan] (left out 1000/1000)
+strict  textvqa    E2        S_img - S_gray = 0.050 [0.043, 0.057]   significant   relative = 0.741 [0.688, 0.788] (left out 0/1000)
+strict  textvqa    E3        S_img - S_gray = 0.016 [0.013, 0.019]   significant   relative = 0.968 [0.939, 0.990] (left out 0/1000)
+strict  textvqa    rank 4    S_img - S_gray = 0.045 [0.040, 0.050]   significant   relative = 0.974 [0.955, 0.991] (left out 0/1000)
+strict  textvqa    rank 64   S_img - S_gray = 0.009 [0.007, 0.012]   significant   relative = 0.933 [0.845, 0.994] (left out 0/1000)
+strict  pope       E2        S_img - S_gray = -0.162 [-0.170, -0.153]   significant   relative = nan [nan, nan] (left out 1000/1000)
+strict  pope       E3        S_img - S_gray = 0.001 [0.001, 0.002]   significant   relative = 1.000 [0.110, 4.933] (left out 395/1000)
+strict  pope       rank 4    S_img - S_gray = 0.018 [0.015, 0.021]   significant   relative = 1.000 [0.631, 2.118] (left out 0/1000)
+strict  pope       rank 64   S_img - S_gray = 0.074 [0.068, 0.080]   significant   relative = 1.000 [0.874, 1.156] (left out 0/1000)
+lenient scienceqa  E2        S_img - S_gray = 0.060 [0.039, 0.081]   significant   relative = 0.339 [0.232, 0.446] (left out 0/1000)
+lenient scienceqa  E3        S_img - S_gray = 0.025 [0.011, 0.040]   significant   relative = 0.170 [0.080, 0.262] (left out 0/1000)
+lenient scienceqa  rank 4    S_img - S_gray = 0.037 [0.018, 0.056]   significant   relative = 0.220 [0.114, 0.329] (left out 0/1000)
+lenient scienceqa  rank 64   S_img - S_gray = 0.008 [-0.009, 0.026]   n.s.   relative = 0.076 [-0.085, 0.222] (left out 0/1000)
+lenient textvqa    E2        S_img - S_gray = 0.117 [0.106, 0.128]   significant   relative = 0.644 [0.607, 0.680] (left out 0/1000)
+lenient textvqa    E3        S_img - S_gray = 0.208 [0.197, 0.219]   significant   relative = 0.720 [0.696, 0.743] (left out 0/1000)
+lenient textvqa    rank 4    S_img - S_gray = 0.188 [0.176, 0.200]   significant   relative = 0.702 [0.674, 0.727] (left out 0/1000)
+lenient textvqa    rank 64   S_img - S_gray = 0.215 [0.203, 0.227]   significant   relative = 0.725 [0.700, 0.749] (left out 0/1000)
+lenient pope       E2        S_img - S_gray = 0.029 [0.024, 0.034]   significant   relative = 1.782 [1.103, 4.057] (left out 1/1000)
+lenient pope       E3        S_img - S_gray = 0.001 [0.001, 0.002]   significant   relative = 1.000 [0.110, 4.933] (left out 395/1000)
+lenient pope       rank 4    S_img - S_gray = 0.018 [0.015, 0.021]   significant   relative = 1.000 [0.631, 2.118] (left out 0/1000)
+lenient pope       rank 64   S_img - S_gray = 0.074 [0.068, 0.080]   significant   relative = 1.000 [0.874, 1.156] (left out 0/1000)
+-- H3 part 1: the drop on TextVQA / POPE minus the drop on ScienceQA (H3 predicts > 0) --
+strict  E2       textvqa - ScienceQA      0.006 [-0.014, 0.029]   n.s.
+strict  E2       pope    - ScienceQA    -0.206 [-0.227, -0.184]   significant
+strict  E3       textvqa - ScienceQA       0.046 [0.032, 0.060]   significant
+strict  E3       pope    - ScienceQA       0.031 [0.019, 0.046]   significant
+strict  rank 4   textvqa - ScienceQA       0.044 [0.026, 0.062]   significant
+strict  rank 4   pope    - ScienceQA      0.016 [-0.001, 0.035]   n.s.
+strict  rank 64  textvqa - ScienceQA       0.021 [0.010, 0.033]   significant
+strict  rank 64  pope    - ScienceQA       0.086 [0.074, 0.099]   significant
+lenient E2       textvqa - ScienceQA       0.056 [0.033, 0.080]   significant
+lenient E2       pope    - ScienceQA    -0.031 [-0.052, -0.010]   significant
+lenient E3       textvqa - ScienceQA       0.183 [0.165, 0.201]   significant
+lenient E3       pope    - ScienceQA    -0.024 [-0.038, -0.009]   significant
+lenient rank 4   textvqa - ScienceQA       0.151 [0.129, 0.173]   significant
+lenient rank 4   pope    - ScienceQA     -0.019 [-0.038, 0.001]   n.s.
+lenient rank 64  textvqa - ScienceQA       0.206 [0.186, 0.226]   significant
+lenient rank 64  pope    - ScienceQA       0.066 [0.048, 0.083]   significant
+-- H3 part 2: E3's drop minus E2's drop, same benchmark (H3 predicts > 0: E2 leans more on language priors) --
+strict  scienceqa     -0.074 [-0.096, -0.051]   significant
+strict  textvqa       -0.035 [-0.041, -0.028]   significant
+strict  pope             0.163 [0.154, 0.172]   significant
+lenient scienceqa     -0.035 [-0.059, -0.011]   significant
+lenient textvqa          0.092 [0.080, 0.101]   significant
+lenient pope          -0.028 [-0.032, -0.023]   significant
+
+== 5. Image models (image mode) minus the text-only controls (no_image), accuracy, paired ==
+strict  scienceqa  E2       - E0           -0.080 [-0.107, -0.057]   significant
+strict  scienceqa  E3       - E0           -0.145 [-0.164, -0.126]   significant
+strict  scienceqa  rank 4   - E0           -0.128 [-0.153, -0.104]   significant
+strict  scienceqa  rank 64  - E0           -0.209 [-0.228, -0.187]   significant
+strict  scienceqa  E2       - zero-shot    -0.163 [-0.187, -0.140]   significant
+strict  scienceqa  E3       - zero-shot    -0.228 [-0.250, -0.205]   significant
+strict  scienceqa  rank 4   - zero-shot    -0.211 [-0.235, -0.188]   significant
+strict  scienceqa  rank 64  - zero-shot    -0.292 [-0.316, -0.264]   significant
+strict  textvqa    E2       - E0              0.056 [0.050, 0.063]   significant
+strict  textvqa    E3       - E0              0.005 [0.001, 0.009]   significant
+strict  textvqa    rank 4   - E0              0.035 [0.028, 0.040]   significant
+strict  textvqa    rank 64  - E0            -0.002 [-0.006, 0.002]   n.s.
+strict  textvqa    E2       - zero-shot       0.019 [0.011, 0.028]   significant
+strict  textvqa    E3       - zero-shot    -0.032 [-0.039, -0.026]   significant
+strict  textvqa    rank 4   - zero-shot     -0.003 [-0.010, 0.005]   n.s.
+strict  textvqa    rank 64  - zero-shot    -0.039 [-0.045, -0.032]   significant
+lenient scienceqa  E2       - E0              0.070 [0.044, 0.092]   significant
+lenient scienceqa  E3       - E0              0.040 [0.021, 0.059]   significant
+lenient scienceqa  rank 4   - E0              0.059 [0.033, 0.082]   significant
+lenient scienceqa  rank 64  - E0             0.003 [-0.019, 0.026]   n.s.
+lenient scienceqa  E2       - zero-shot      0.022 [-0.002, 0.045]   n.s.
+lenient scienceqa  E3       - zero-shot     -0.008 [-0.032, 0.017]   n.s.
+lenient scienceqa  rank 4   - zero-shot      0.011 [-0.014, 0.035]   n.s.
+lenient scienceqa  rank 64  - zero-shot    -0.045 [-0.070, -0.020]   significant
+lenient textvqa    E2       - E0              0.105 [0.094, 0.117]   significant
+lenient textvqa    E3       - E0              0.213 [0.202, 0.225]   significant
+lenient textvqa    rank 4   - E0              0.192 [0.180, 0.203]   significant
+lenient textvqa    rank 64  - E0              0.220 [0.209, 0.232]   significant
+lenient textvqa    E2       - zero-shot       0.128 [0.118, 0.139]   significant
+lenient textvqa    E3       - zero-shot       0.236 [0.225, 0.247]   significant
+lenient textvqa    rank 4   - zero-shot       0.215 [0.203, 0.226]   significant
+lenient textvqa    rank 64  - zero-shot       0.243 [0.232, 0.256]   significant
+
+== 6. LoRA rank, image mode: rank 4 (one seed), rank 16 = E3 (two seeds), rank 64 (one seed) ==
+strict  scienceqa  r4: 0.293 [0.273, 0.312]   r16: 0.276 [0.258, 0.294]   r64: 0.212 [0.194, 0.230]
+strict  textvqa    r4: 0.046 [0.041, 0.052]   r16: 0.016 [0.013, 0.020]   r64: 0.010 [0.007, 0.013]
+lenient scienceqa  r4: 0.522 [0.500, 0.542]   r16: 0.502 [0.481, 0.522]   r64: 0.466 [0.442, 0.486]
+lenient textvqa    r4: 0.268 [0.255, 0.279]   r16: 0.289 [0.278, 0.300]   r64: 0.296 [0.285, 0.308]
+
+wrote results/eval/sqa_textvqa_analysis.json
