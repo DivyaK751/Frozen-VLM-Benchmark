@@ -293,6 +293,39 @@ E3 − E2 per benchmark plus the "largest gain on ScienceQA" test (difference of
 per benchmark, the TextVQA/POPE drop minus the ScienceQA drop, and E3's drop minus E2's; image models minus E0 and zero-shot; the
 rank ablation. Results: `results/sqa_textvqa_analysis.txt` and `.json`.
 
+#### 8.4.1 ScienceQA and TextVQA results
+
+Full output: `results/sqa_textvqa_analysis.txt` / `.json` (18 runs; 2,017 ScienceQA, 5,000 TextVQA, 9,000 POPE questions per run).
+Means over seeds with 95% bootstrap CIs; comparisons paired. Main mode `image` (text-only models: `no_image`).
+
+| Model | ScienceQA strict | ScienceQA lenient | TextVQA strict | TextVQA lenient |
+|---|---|---|---|---|
+| Zero-shot | **0.504** [0.481, 0.526] | 0.511 [0.489, 0.532] | 0.049 [0.043, 0.055] | 0.053 [0.047, 0.059] |
+| E0 | 0.421 [0.400, 0.444] | 0.463 [0.441, 0.485] | 0.012 [0.009, 0.015] | 0.076 [0.069, 0.083] |
+| E2 (2 seeds) | 0.341 [0.320, 0.360] | **0.532** [0.510, 0.553] | **0.068** [0.061, 0.075] | 0.181 [0.171, 0.192] |
+| E3 (2 seeds) | 0.276 [0.258, 0.294] | 0.502 [0.481, 0.522] | 0.016 [0.013, 0.020] | 0.289 [0.278, 0.300] |
+| Rank 4 | 0.293 [0.273, 0.312] | 0.522 [0.500, 0.542] | 0.046 [0.041, 0.052] | 0.268 [0.255, 0.279] |
+| Rank 64 | 0.212 [0.194, 0.230] | 0.466 [0.442, 0.486] | 0.010 [0.007, 0.013] | **0.296** [0.285, 0.308] |
+
+1. **Sanity check passed:** E2 `no_image` gives the same outputs as zero-shot, question by question, on both benchmarks.
+2. **Strict scores are dominated by answer format** (ScienceQA format failures: E2 35–37%, E3 43–47%, rank 64 55%; zero-shot 10%).
+   Matching the option text lifts E2 from 0.341 to 0.532 and E3 from 0.276 to 0.502.
+3. **H1 is supported only for TextVQA, lenient.** E3 − E2: TextVQA lenient **+0.108** [0.097, 0.118]; strict −0.052. ScienceQA:
+   strict −0.064, lenient −0.030 [−0.051, −0.008]; POPE: strict +0.197, lenient −0.015 (§8.3). **"Largest gain on ScienceQA" is
+   not supported:** lenient (ScienceQA gain − TextVQA gain) = −0.138 [−0.160, −0.115].
+4. **The image is used, mostly for reading.** Lenient TextVQA, image − gray: E2 +0.117, E3 +0.208, rank 4 +0.188, rank 64 +0.215
+   (all significant); image models − E0: +0.105 to +0.220. ScienceQA lenient, image − gray: E2 +0.060, E3 +0.025, rank 4 +0.037,
+   rank 64 +0.008 (n.s.). On ScienceQA no image model beats zero-shot Qwen (lenient differences n.s., rank 64 −0.045).
+5. **H3 part 1 (drop larger on TextVQA/POPE than on ScienceQA): supported for TextVQA, not for POPE.** Lenient TextVQA drop −
+   ScienceQA drop: E2 +0.056, E3 +0.183, rank 4 +0.151, rank 64 +0.206 (all significant). POPE − ScienceQA: E2 −0.031, E3 −0.024
+   (POPE is saturated by the yes-habit, §8.3); rank 64 +0.066.
+6. **H3 part 2 (E2 leans more on language priors: smaller drop than E3): mixed.** Lenient E3 drop − E2 drop: TextVQA **+0.092**
+   [0.080, 0.101] (as predicted); ScienceQA −0.035 and POPE −0.028 (reversed).
+7. **Rank:** reading improves slightly with rank (TextVQA lenient 0.268 → 0.289 → 0.296), the multiple-choice score falls
+   (ScienceQA lenient 0.522 → 0.502 → 0.466; strict 0.293 → 0.276 → 0.212). One seed for ranks 4 and 64.
+8. The chance-normalised relative drop is undefined for strict ScienceQA (most image models score below chance, 0.35); report the
+   absolute drop there, as for POPE.
+
 ## 9. Gotchas we hit
 
 - **Live training logs are in Cloud Logging as `jsonPayload`, not `textPayload`**, and `train_log.jsonl` appears in the bucket only when the job ends (the bucket mount uploads on close).
