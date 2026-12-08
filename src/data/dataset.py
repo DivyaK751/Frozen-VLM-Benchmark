@@ -12,6 +12,7 @@ which defaults to Lakshya's `format_example` in `src/data/formatting.py`.
 import json
 import random
 import warnings
+from functools import partial
 from pathlib import Path
 
 import torch
@@ -37,7 +38,7 @@ def load_bad_images(report_path):
 
 class VLMDataset(Dataset):
     def __init__(self, json_path, image_dir, stage, format_fn=None, text_only=False,
-                 bad_images=None, max_retries=10):
+                 bad_images=None, max_retries=10, num_image_tokens=None):
         """
         json_path   LLaVA-format JSON (list of {"id", "image", "conversations"})
         image_dir   folder that `example["image"]` is relative to
@@ -48,6 +49,8 @@ class VLMDataset(Dataset):
         """
         if format_fn is None:
             from src.data.formatting import format_example as format_fn
+        if num_image_tokens is not None:   # token-count variants (pool_grid ** 2); None = 169
+            format_fn = partial(format_fn, num_image_tokens=num_image_tokens)
         self.format_fn = format_fn
         self.image_dir = Path(image_dir)
         self.stage = stage

@@ -71,7 +71,7 @@ class Collator:
 
 def get_dataloader(stage, split="pilot", subset_size=None, text_only=False, batch_size=8,
                    shuffle=True, seed=0, num_workers=4, data_root="data", format_fn=None,
-                   bad_images_path="data/processed/bad_images.json"):
+                   bad_images_path="data/processed/bad_images.json", num_image_tokens=None):
     """Build a DataLoader for one stage and split.
 
     stage        1 or 2
@@ -79,11 +79,13 @@ def get_dataloader(stage, split="pilot", subset_size=None, text_only=False, batc
     subset_size  optionally keep only the first N examples (fixed by `seed`)
     text_only    no images (E0 and the no-image test)
     format_fn    formatter; None = src.data.formatting.format_example
+    num_image_tokens  image placeholders per example = the run's pool_grid ** 2 (None = 169)
     """
     json_rel, img_rel = SPLITS[split][stage]
     root = Path(data_root)
     ds = VLMDataset(root / json_rel, root / img_rel, stage, format_fn=format_fn,
-                    text_only=text_only, bad_images=load_bad_images(bad_images_path))
+                    text_only=text_only, bad_images=load_bad_images(bad_images_path),
+                    num_image_tokens=num_image_tokens)
 
     if subset_size is not None and subset_size < len(ds):
         g = torch.Generator().manual_seed(seed)

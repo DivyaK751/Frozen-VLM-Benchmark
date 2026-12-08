@@ -31,7 +31,14 @@ from src.config import (IGNORE_INDEX, IMAGE_PAD_ID, IMAGE_PAD_TOKEN, LLM_NAME, M
 log = logging.getLogger(__name__)
 
 IMAGE_PLACEHOLDER = "<image>"
-IMAGE_BLOCK = VISION_START_TOKEN + IMAGE_PAD_TOKEN * NUM_IMAGE_TOKENS + VISION_END_TOKEN + "\n"
+def image_block(num_image_tokens=NUM_IMAGE_TOKENS):
+    """<|vision_start|> + num_image_tokens x <|image_pad|> + <|vision_end|> + newline."""
+    if num_image_tokens < 1:
+        raise ValueError(f"num_image_tokens must be positive, got {num_image_tokens}")
+    return VISION_START_TOKEN + IMAGE_PAD_TOKEN * num_image_tokens + VISION_END_TOKEN + "\n"
+
+
+IMAGE_BLOCK = image_block()   # the main 169-token configuration
 
 
 @lru_cache(maxsize=1)
@@ -77,8 +84,12 @@ def to_messages(conversation, stage):
     return messages
 
 
-def format_example(conversation, stage, text_only=False, inference=False, max_len=MAX_LEN):
-    """LLaVA conversation -> {"input_ids": [...], "labels": [...]} in Qwen's chat format."""
+def format_example(conversation, stage, text_only=False, inference=False, max_len=MAX_LEN,
+                   num_image_tokens=NUM_IMAGE_TOKENS):
+    """LLaVA conversation -> {"input_ids": [...], "labels": [...]} in Qwen's chat format.
+
+    num_image_tokens is the run's pool_grid ** 2: 169 by default, 81 or 729 for the token-count variants.
+    It must match the model's pool_grid, which checks the count in every batch."""
     tok = get_tokenizer()
     messages = to_messages(conversation, stage)
     if inference and messages[-1][0] == "assistant":
@@ -92,7 +103,7 @@ def format_example(conversation, stage, text_only=False, inference=False, max_le
         labels.extend(ids if train and not inference else [IGNORE_INDEX] * len(ids))
 
     add(f"<|im_start|>system\n{SYSTEM_PROMPT}<|im_end|>\n", train=False)
-    image = "" if text_only else IMAGE_BLOCK
+    image = "" if text_only else image_block(num_image_tokens)
     for role, text in messages:
         if role == "user":
             add(f"<|im_start|>user\n{image}{text}<|im_end|>\n", train=False)
@@ -105,8 +116,9 @@ def format_example(conversation, stage, text_only=False, inference=False, max_le
         add("<|im_start|>assistant\n", train=False)
 
     n_image = input_ids.count(IMAGE_PAD_ID)
-    if n_image != (0 if text_only else NUM_IMAGE_TOKENS):
-        raise ValueError(f"expected {0 if text_only else NUM_IMAGE_TOKENS} image tokens, got {n_image} "
+    expected = 0 if text_only else num_image_tokens
+    if n_image != expected:
+        raise ValueError(f"expected {expected} image tokens, got {n_image} "
                          "(does the text itself contain image special tokens?)")
 
     if len(input_ids) > max_len:

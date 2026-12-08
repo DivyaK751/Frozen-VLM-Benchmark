@@ -59,6 +59,7 @@ def main():
 
     device = resolve_device(args.device)
     model, has_projector = load_eval_model(args.run_dir, DTYPES[args.dtype], device)
+    print(f"[{args.name}] pool_grid {model.pool_grid} -> {model.num_image_tokens} visual tokens", flush=True)
     modes = args.modes or (["image"] if has_projector else ["no_image"])
     if not has_projector and set(modes) != {"no_image"}:
         raise SystemExit("this model has no projector (text-only), so only --modes no_image makes sense")
