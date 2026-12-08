@@ -26,6 +26,7 @@ Ablation: LoRA rank 4 and 64. Benchmarks: ScienceQA-IMG (test), TextVQA (val), P
 | **POPE, all 8 models (18 model × mode runs)** | ✅ done (Dec 5, Vinod, §8.2–8.3) | `eval/<name>/<mode>/pope.jsonl`; analysis in `results/pope_analysis.*` |
 | ScienceQA and TextVQA, all models | to do | `eval/<name>/<mode>/{scienceqa,textvqa}.jsonl` |
 | Describe outputs (50 each, E2 and E3 seed 0) | to do | `eval/<name>/image/describe.jsonl` |
+| **729-token variant** (E1 → E2 + E3, seed 0, §11) | in progress (Dec 7) | `runs/e1_stage1_729`, `runs/e2_729_seed0`, `runs/e3_729_seed0` |
 
 ## 3. Decisions already made (do not change without the team)
 
@@ -351,3 +352,50 @@ Means over seeds with 95% bootstrap CIs; comparisons paired. Main mode `image` (
 4. Course dates (slides Dec 8, report Dec 18; unconfirmed). 5. ~~Analysis for H1–H3~~ (POPE: §8.3; ScienceQA, TextVQA and the cross-benchmark parts: §8.4). 6. ~~Lenient ScienceQA
 re-scoring~~ (`src/eval/lenient.py`, §8.4). 7. Describe outputs (50 each, E2 and E3 seed 0).
 8. Wording for H2 in the report: "not supported" (lenient gap tiny and slightly reversed) or "reversed".
+
+## 11. 729-token variant (no pooling), Dec 7–8
+
+Stretch goal from abstract §6: the same E1 → E2 / E3 pipeline with **all 729 SigLIP patches** as visual tokens (`pool_grid` 27) instead of
+169. One seed, `image` mode only, for the slides. Budget check: about $200 of credit left; this needs roughly 18 A100-hours (≈ $80
+on-demand, less on Spot), under the abstract's "$100 must remain" rule.
+
+**What changed in the code:** the image-token count now follows the run's `pool_grid` everywhere. `format_example(...,
+num_image_tokens=...)`, `get_dataloader(..., num_image_tokens=...)`, and `train.py` passes `cfg.pool_grid ** 2`. Evaluation reads
+`pool_grid` from the run's saved `final/config.json` (`run_pool_grid`), so a 729 model is always evaluated with 729-token prompts, and
+`evaluate.py` prints the count it uses. 169-token runs are unchanged. Tests: `tests/test_tokens_729.py`.
+
+**Configs** (differ from the 169 versions only in `pool_grid`, micro-batch and `grad_accum`; the effective batch is the same, which
+the test checks): `configs/e1_stage1_729.json` (8 × 32), `e2_stage2_projector_729.json` (2 × 64), `e3_stage2_lora_729.json` (2 × 64).
+Sequences: Stage 1 max 828 tokens, Stage 2 max 1,684 (169-token runs: 268 / 1,124), still under `MAX_LEN` 2048, so nothing is cut.
+
+**Order:** E1-729 must finish before E2-729 and E3-729, which then run **at the same time**. Estimated (not measured): E1-729 ~5–7 h,
+E2-729 ~3 h, E3-729 ~6–8 h, eval ~1–2 h. Output folders are new; do not reuse any 169-token folder.
+
+```bash
+G=/gcs/build-a-small-vlm-data
+# 1. Now: Stage 1 at 729 tokens (critical path). Micro-batch 8 holds ~6.2K tokens, fewer than the 169-token E1's 7K (peak 29.9 GB).
+SPOT=1 bash scripts/cloud/launch_vertex.sh run e1_729 stage1 -- python scripts/train.py --config configs/e1_stage1_729.json --output_dir $G/runs/e1_stage1_729
+
+# 2. Same time: memory/speed tests for Stage 2 at micro-batch 4 (2 is the safe default in the configs).
+#    They borrow the 169-token E1 projector: same shapes, and only memory and speed are measured.
+SPOT=1 DISK_GB=100 bash scripts/cloud/launch_vertex.sh run tune729_e2_mb4 pilot -- python scripts/train.py --config configs/e2_stage2_projector_729.json --split pilot --micro_batch_size 4 --grad_accum 1 --max_steps 30 --init_projector $G/runs/e1_stage1/final/projector.pt --output_dir $G/runs/tune729_e2_mb4
+SPOT=1 DISK_GB=100 bash scripts/cloud/launch_vertex.sh run tune729_e3_mb4 pilot -- python scripts/train.py --config configs/e3_stage2_lora_729.json --split pilot --micro_batch_size 4 --grad_accum 1 --max_steps 30 --init_projector $G/runs/e1_stage1/final/projector.pt --output_dir $G/runs/tune729_e3_mb4
+```
+
+Read `peak_mem_gb` from each tune run (§7). Worst case on the full data ≈ 2 + (pilot peak − 2) × 1.17 (1.17 = 1688 / 1448, the longest
+padded sequences at 729 tokens). If that is under ~37 GB, use micro-batch 4 for the full run (`--micro_batch_size 4 --grad_accum 32`,
+faster); otherwise keep the configs' 2 × 64. Full-run time ≈ tune s/step × `grad_accum` × 1,232 steps.
+
+```bash
+# 3. After E1-729 has finished (runs/e1_stage1_729/final/projector.pt exists): E2-729 and E3-729 together.
+SPOT=1 bash scripts/cloud/launch_vertex.sh run e2_729 stage2 -- python scripts/train.py --config configs/e2_stage2_projector_729.json --init_projector $G/runs/e1_stage1_729/final/projector.pt --output_dir $G/runs/e2_729_seed0
+SPOT=1 bash scripts/cloud/launch_vertex.sh run e3_729 stage2 -- python scripts/train.py --config configs/e3_stage2_lora_729.json --init_projector $G/runs/e1_stage1_729/final/projector.pt --output_dir $G/runs/e3_729_seed0
+#    (add --micro_batch_size 4 --grad_accum 32 to a line if its tune run passed)
+
+# 4. After each finishes: all three benchmarks in ONE job per model (two jobs on one model can clash on metrics.json, §9).
+SPOT=1 bash scripts/cloud/launch_vertex.sh run eval_e2_729 none -- python scripts/evaluate.py --run_dir $G/runs/e2_729_seed0 --name e2_729_seed0 --benchmarks scienceqa textvqa pope --modes image --out_dir $G/eval
+SPOT=1 bash scripts/cloud/launch_vertex.sh run eval_e3_729 none -- python scripts/evaluate.py --run_dir $G/runs/e3_729_seed0 --name e3_729_seed0 --benchmarks scienceqa textvqa pope --modes image --out_dir $G/eval
+```
+
+Check the eval log's first line says `729 visual tokens`. Compare against E2 / E3 **seed 0** at 169 tokens, and label the slide as one
+seed, `image` mode only. On Spot preemption, re-run the identical command (it resumes); keep the repo unchanged between launches.

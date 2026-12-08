@@ -55,7 +55,8 @@ def main():
 
     base = get_dataloader(cfg.stage, cfg.split, subset_size=cfg.subset_size, text_only=cfg.text_only,
                           batch_size=1, shuffle=False, seed=cfg.seed, num_workers=0, data_root=cfg.data_root,
-                          bad_images_path=str(Path(cfg.data_root) / "processed" / "bad_images.json"))
+                          bad_images_path=str(Path(cfg.data_root) / "processed" / "bad_images.json"),
+                          num_image_tokens=cfg.pool_grid ** 2)   # 169, or 81 / 729 for the variants
     dataset, collate_fn = base.dataset, base.collate_fn
 
     device = resolve_device(cfg.device)

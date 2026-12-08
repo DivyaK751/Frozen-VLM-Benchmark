@@ -11,6 +11,7 @@ Prompts come from the same `format_example(..., inference=True)` used for traini
 system prompt and image block match exactly. Batched generation needs LEFT padding, done in collate().
 """
 
+import json
 from functools import partial
 from pathlib import Path
 
@@ -24,11 +25,14 @@ MODES = ("image", "gray", "no_image")
 
 
 class EvalDataset(Dataset):
-    def __init__(self, rows, indices, task, mode, format_fn=None, preprocess_fn=None, blank_fn=None):
+    def __init__(self, rows, indices, task, mode, format_fn=None, preprocess_fn=None, blank_fn=None,
+                 num_image_tokens=None):
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
         if format_fn is None:
             from src.data.formatting import format_example as format_fn
+            if num_image_tokens is not None:     # the model's pool_grid ** 2 (169, or 81 / 729)
+                format_fn = partial(format_fn, num_image_tokens=num_image_tokens)
         if preprocess_fn is None or blank_fn is None:
             from src.data.images import blank_image, preprocess
             preprocess_fn, blank_fn = preprocess_fn or preprocess, blank_fn or blank_image
@@ -79,7 +83,8 @@ def run_task(model, task, rows, indices, mode, device, batch_size=16, num_worker
         tok = get_tokenizer()
         decode_fn = lambda ids: tok.batch_decode(ids, skip_special_tokens=True)  # noqa: E731
 
-    ds = EvalDataset(rows, indices, task, mode, format_fn, preprocess_fn, blank_fn)
+    ds = EvalDataset(rows, indices, task, mode, format_fn, preprocess_fn, blank_fn,
+                     num_image_tokens=getattr(model, "num_image_tokens", None))
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=num_workers,
                         collate_fn=partial(collate, pad_token_id=pad_token_id))
     model.eval()
@@ -100,7 +105,17 @@ def run_task(model, task, rows, indices, mode, device, batch_size=16, num_worker
     return sorted(records, key=lambda r: r["idx"])
 
 
-def load_eval_model(run_dir=None, dtype=torch.bfloat16, device="cuda", pool_grid=POOLED_GRID, **build_kwargs):
+def run_pool_grid(run_dir):
+    """The pool_grid a run was trained with, from its saved config.json (final/ or the run directory).
+    Runs from before the token-count variants (and the zero-shot base) use the 169-token default."""
+    if run_dir:
+        for cfg in (Path(run_dir) / "final" / "config.json", Path(run_dir) / "config.json"):
+            if cfg.exists():
+                return int(json.load(open(cfg)).get("pool_grid", POOLED_GRID))
+    return POOLED_GRID
+
+
+def load_eval_model(run_dir=None, dtype=torch.bfloat16, device="cuda", pool_grid=None, **build_kwargs):
     """Rebuild a trained model from a run directory (the one holding final/), or the untouched base
     Qwen when run_dir is None (the zero-shot text-only baseline).
 
@@ -110,6 +125,8 @@ def load_eval_model(run_dir=None, dtype=torch.bfloat16, device="cuda", pool_grid
     Returns (model, has_projector)."""
     from src.model.vlm import build_model
 
+    if pool_grid is None:
+        pool_grid = run_pool_grid(run_dir)          # 729-token runs are evaluated with 729-token prompts
     final, projector = None, None
     if run_dir:
         final = Path(run_dir) / "final"
