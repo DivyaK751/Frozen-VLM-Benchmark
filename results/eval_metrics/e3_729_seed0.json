@@ -1,0 +1,817 @@
+{
+  "scienceqa": {
+    "n": 2017,
+    "accuracy": 0.2989588497768964,
+    "format_failure_rate": 0.39067922657412,
+    "accuracy_on_valid": 0.4906427990235964,
+    "chance": 0.35494959510824814
+  },
+  "textvqa": {
+    "n": 5000,
+    "accuracy": 0.059300000000000054,
+    "format_failure_rate": 0.1442,
+    "accuracy_on_valid": 0.06929189062865163
+  },
+  "pope": {
+    "all": {
+      "n": 9000,
+      "accuracy": 0.5408888888888889,
+      "precision": 0.521505376344086,
+      "recall": 0.9915555555555555,
+      "f1": 0.6835171568627451,
+      "yes_rate": 0.9504444444444444,
+      "format_failure_rate": 0.002888888888888941,
+      "on_valid": {
+        "accuracy": 0.5424559839536438,
+        "f1": 0.6848810437452034
+      }
+    },
+    "random": {
+      "n": 3000,
+      "accuracy": 0.5683333333333334,
+      "precision": 0.5369635773530472,
+      "recall": 0.9926666666666667,
+      "f1": 0.6969342382401125,
+      "yes_rate": 0.924,
+      "format_failure_rate": 0.002666666666666706,
+      "on_valid": {
+        "accuracy": 0.5698529411764706,
+        "f1": 0.6982415005861665
+      }
+    },
+    "popular": {
+      "n": 3000,
+      "accuracy": 0.5333333333333333,
+      "precision": 0.5173852573018081,
+      "recall": 0.992,
+      "f1": 0.680073126142596,
+      "yes_rate": 0.9586666666666667,
+      "format_failure_rate": 0.0023333333333332984,
+      "on_valid": {
+        "accuracy": 0.5345806882726362,
+        "f1": 0.6811627374685283
+      }
+    },
+    "adversarial": {
+      "n": 3000,
+      "accuracy": 0.521,
+      "precision": 0.5108359133126935,
+      "recall": 0.99,
+      "f1": 0.6739278420694351,
+      "yes_rate": 0.9686666666666667,
+      "format_failure_rate": 0.003666666666666707,
+      "on_valid": {
+        "accuracy": 0.5229173636667782,
+        "f1": 0.675614194722475
+      }
+    },
+    "breakdown_supercategory": {
+      "accessory": {
+        "n": 510,
+        "n_absent": 205,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.5980392156862745,
+        "yes_rate": 1.0
+      },
+      "indoor": {
+        "n": 329,
+        "n_absent": 152,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.49848024316109424,
+        "yes_rate": 0.9604863221884499
+      },
+      "kitchen": {
+        "n": 1015,
+        "n_absent": 508,
+        "hallucination_rate": 0.9960629921259843,
+        "accuracy": 0.496551724137931,
+        "yes_rate": 0.9950738916256158
+      },
+      "furniture": {
+        "n": 1763,
+        "n_absent": 1202,
+        "hallucination_rate": 0.9667221297836939,
+        "accuracy": 0.340896199659671,
+        "yes_rate": 0.9773114010209869
+      },
+      "appliance": {
+        "n": 180,
+        "n_absent": 97,
+        "hallucination_rate": 0.9587628865979382,
+        "accuracy": 0.48333333333333334,
+        "yes_rate": 0.9777777777777777
+      },
+      "electronic": {
+        "n": 455,
+        "n_absent": 158,
+        "hallucination_rate": 0.9556962025316456,
+        "accuracy": 0.6681318681318681,
+        "yes_rate": 0.9846153846153847
+      },
+      "person": {
+        "n": 1340,
+        "n_absent": 305,
+        "hallucination_rate": 0.9540983606557377,
+        "accuracy": 0.7791044776119403,
+        "yes_rate": 0.985820895522388
+      },
+      "food": {
+        "n": 427,
+        "n_absent": 206,
+        "hallucination_rate": 0.9514563106796117,
+        "accuracy": 0.5409836065573771,
+        "yes_rate": 0.9765807962529274
+      },
+      "unknown": {
+        "n": 57,
+        "n_absent": 14,
+        "hallucination_rate": 0.9285714285714286,
+        "accuracy": 0.7368421052631579,
+        "yes_rate": 0.9473684210526315
+      },
+      "vehicle": {
+        "n": 1544,
+        "n_absent": 988,
+        "hallucination_rate": 0.8259109311740891,
+        "accuracy": 0.4637305699481865,
+        "yes_rate": 0.8808290155440415
+      },
+      "outdoor": {
+        "n": 276,
+        "n_absent": 135,
+        "hallucination_rate": 0.8148148148148148,
+        "accuracy": 0.6014492753623188,
+        "yes_rate": 0.9094202898550725
+      },
+      "sports": {
+        "n": 679,
+        "n_absent": 289,
+        "hallucination_rate": 0.7577854671280276,
+        "accuracy": 0.6774668630338734,
+        "yes_rate": 0.8969072164948454
+      },
+      "animal": {
+        "n": 425,
+        "n_absent": 241,
+        "hallucination_rate": 0.7385892116182573,
+        "accuracy": 0.5741176470588235,
+        "yes_rate": 0.8447058823529412
+      }
+    },
+    "breakdown_object": {
+      "backpack": {
+        "n": 223,
+        "n_absent": 79,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6457399103139013,
+        "yes_rate": 1.0
+      },
+      "handbag": {
+        "n": 168,
+        "n_absent": 72,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.5714285714285714,
+        "yes_rate": 1.0
+      },
+      "potted plant": {
+        "n": 80,
+        "n_absent": 29,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6375,
+        "yes_rate": 1.0
+      },
+      "vase": {
+        "n": 72,
+        "n_absent": 30,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.4027777777777778,
+        "yes_rate": 0.8194444444444444
+      },
+      "chair": {
+        "n": 591,
+        "n_absent": 459,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.2233502538071066,
+        "yes_rate": 1.0
+      },
+      "bed": {
+        "n": 100,
+        "n_absent": 28,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.72,
+        "yes_rate": 1.0
+      },
+      "book": {
+        "n": 76,
+        "n_absent": 49,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.35526315789473684,
+        "yes_rate": 1.0
+      },
+      "spoon": {
+        "n": 126,
+        "n_absent": 39,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6904761904761905,
+        "yes_rate": 1.0
+      },
+      "cup": {
+        "n": 288,
+        "n_absent": 246,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.14583333333333334,
+        "yes_rate": 1.0
+      },
+      "fork": {
+        "n": 69,
+        "n_absent": 21,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6956521739130435,
+        "yes_rate": 1.0
+      },
+      "microwave": {
+        "n": 22,
+        "n_absent": 16,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.2727272727272727,
+        "yes_rate": 1.0
+      },
+      "sandwich": {
+        "n": 57,
+        "n_absent": 18,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6842105263157895,
+        "yes_rate": 1.0
+      },
+      "bowl": {
+        "n": 190,
+        "n_absent": 49,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.7421052631578947,
+        "yes_rate": 1.0
+      },
+      "knife": {
+        "n": 55,
+        "n_absent": 28,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.4909090909090909,
+        "yes_rate": 1.0
+      },
+      "remote": {
+        "n": 76,
+        "n_absent": 19,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.75,
+        "yes_rate": 1.0
+      },
+      "baseball glove": {
+        "n": 93,
+        "n_absent": 48,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.4838709677419355,
+        "yes_rate": 1.0
+      },
+      "baseball bat": {
+        "n": 32,
+        "n_absent": 20,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.375,
+        "yes_rate": 1.0
+      },
+      "bench": {
+        "n": 65,
+        "n_absent": 20,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6923076923076923,
+        "yes_rate": 1.0
+      },
+      "sink": {
+        "n": 70,
+        "n_absent": 22,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6857142857142857,
+        "yes_rate": 1.0
+      },
+      "teddy bear": {
+        "n": 40,
+        "n_absent": 16,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6,
+        "yes_rate": 1.0
+      },
+      "mouse": {
+        "n": 47,
+        "n_absent": 17,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6382978723404256,
+        "yes_rate": 1.0
+      },
+      "laptop": {
+        "n": 95,
+        "n_absent": 20,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.7894736842105263,
+        "yes_rate": 1.0
+      },
+      "toothbrush": {
+        "n": 27,
+        "n_absent": 15,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.4444444444444444,
+        "yes_rate": 1.0
+      },
+      "clock": {
+        "n": 85,
+        "n_absent": 19,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.7764705882352941,
+        "yes_rate": 1.0
+      },
+      "suitcase": {
+        "n": 40,
+        "n_absent": 22,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.45,
+        "yes_rate": 1.0
+      },
+      "banana": {
+        "n": 65,
+        "n_absent": 26,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6,
+        "yes_rate": 1.0
+      },
+      "carrot": {
+        "n": 37,
+        "n_absent": 25,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.32432432432432434,
+        "yes_rate": 1.0
+      },
+      "tie": {
+        "n": 40,
+        "n_absent": 19,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.525,
+        "yes_rate": 1.0
+      },
+      "scissors": {
+        "n": 29,
+        "n_absent": 23,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.20689655172413793,
+        "yes_rate": 1.0
+      },
+      "donut": {
+        "n": 21,
+        "n_absent": 15,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.2857142857142857,
+        "yes_rate": 1.0
+      },
+      "umbrella": {
+        "n": 39,
+        "n_absent": 13,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6666666666666666,
+        "yes_rate": 1.0
+      },
+      "orange": {
+        "n": 51,
+        "n_absent": 23,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.5490196078431373,
+        "yes_rate": 1.0
+      },
+      "bottle": {
+        "n": 229,
+        "n_absent": 100,
+        "hallucination_rate": 0.99,
+        "accuracy": 0.5502183406113537,
+        "yes_rate": 0.982532751091703
+      },
+      "tv": {
+        "n": 156,
+        "n_absent": 60,
+        "hallucination_rate": 0.9833333333333333,
+        "accuracy": 0.6217948717948718,
+        "yes_rate": 0.9935897435897436
+      },
+      "truck": {
+        "n": 226,
+        "n_absent": 88,
+        "hallucination_rate": 0.9659090909090909,
+        "accuracy": 0.6238938053097345,
+        "yes_rate": 0.9867256637168141
+      },
+      "refrigerator": {
+        "n": 36,
+        "n_absent": 27,
+        "hallucination_rate": 0.9629629629629629,
+        "accuracy": 0.2777777777777778,
+        "yes_rate": 0.9722222222222222
+      },
+      "bus": {
+        "n": 86,
+        "n_absent": 53,
+        "hallucination_rate": 0.9622641509433962,
+        "accuracy": 0.4069767441860465,
+        "yes_rate": 0.9767441860465116
+      },
+      "couch": {
+        "n": 148,
+        "n_absent": 52,
+        "hallucination_rate": 0.9615384615384616,
+        "accuracy": 0.6621621621621622,
+        "yes_rate": 0.9864864864864865
+      },
+      "wine glass": {
+        "n": 58,
+        "n_absent": 25,
+        "hallucination_rate": 0.96,
+        "accuracy": 0.5689655172413793,
+        "yes_rate": 0.9827586206896551
+      },
+      "cat": {
+        "n": 50,
+        "n_absent": 23,
+        "hallucination_rate": 0.9565217391304348,
+        "accuracy": 0.56,
+        "yes_rate": 0.98
+      },
+      "apple": {
+        "n": 26,
+        "n_absent": 22,
+        "hallucination_rate": 0.9545454545454546,
+        "accuracy": 0.19230769230769232,
+        "yes_rate": 0.9615384615384616
+      },
+      "person": {
+        "n": 1340,
+        "n_absent": 305,
+        "hallucination_rate": 0.9540983606557377,
+        "accuracy": 0.7791044776119403,
+        "yes_rate": 0.985820895522388
+      },
+      "hot dog": {
+        "n": 25,
+        "n_absent": 19,
+        "hallucination_rate": 0.9473684210526315,
+        "accuracy": 0.28,
+        "yes_rate": 0.96
+      },
+      "toaster": {
+        "n": 23,
+        "n_absent": 17,
+        "hallucination_rate": 0.9411764705882353,
+        "accuracy": 0.30434782608695654,
+        "yes_rate": 0.9565217391304348
+      },
+      "cake": {
+        "n": 35,
+        "n_absent": 17,
+        "hallucination_rate": 0.9411764705882353,
+        "accuracy": 0.5428571428571428,
+        "yes_rate": 0.9714285714285714
+      },
+      "dining table": {
+        "n": 793,
+        "n_absent": 610,
+        "hallucination_rate": 0.940983606557377,
+        "accuracy": 0.27616645649432536,
+        "yes_rate": 0.9546027742749055
+      },
+      "dog": {
+        "n": 115,
+        "n_absent": 49,
+        "hallucination_rate": 0.9387755102040817,
+        "accuracy": 0.6,
+        "yes_rate": 0.9739130434782609
+      },
+      "bicycle": {
+        "n": 106,
+        "n_absent": 46,
+        "hallucination_rate": 0.9347826086956522,
+        "accuracy": 0.5943396226415094,
+        "yes_rate": 0.9716981132075472
+      },
+      "unknown": {
+        "n": 57,
+        "n_absent": 14,
+        "hallucination_rate": 0.9285714285714286,
+        "accuracy": 0.7368421052631579,
+        "yes_rate": 0.9473684210526315
+      },
+      "kite": {
+        "n": 40,
+        "n_absent": 25,
+        "hallucination_rate": 0.92,
+        "accuracy": 0.425,
+        "yes_rate": 0.95
+      },
+      "toilet": {
+        "n": 51,
+        "n_absent": 24,
+        "hallucination_rate": 0.9166666666666666,
+        "accuracy": 0.5686274509803921,
+        "yes_rate": 0.9607843137254902
+      },
+      "fire hydrant": {
+        "n": 27,
+        "n_absent": 12,
+        "hallucination_rate": 0.9166666666666666,
+        "accuracy": 0.5925925925925926,
+        "yes_rate": 0.9629629629629629
+      },
+      "zebra": {
+        "n": 24,
+        "n_absent": 21,
+        "hallucination_rate": 0.9047619047619048,
+        "accuracy": 0.20833333333333334,
+        "yes_rate": 0.9166666666666666
+      },
+      "motorcycle": {
+        "n": 81,
+        "n_absent": 30,
+        "hallucination_rate": 0.9,
+        "accuracy": 0.6666666666666666,
+        "yes_rate": 0.9629629629629629
+      },
+      "stop sign": {
+        "n": 42,
+        "n_absent": 30,
+        "hallucination_rate": 0.9,
+        "accuracy": 0.35714285714285715,
+        "yes_rate": 0.9285714285714286
+      },
+      "tennis racket": {
+        "n": 89,
+        "n_absent": 44,
+        "hallucination_rate": 0.8863636363636364,
+        "accuracy": 0.5617977528089888,
+        "yes_rate": 0.9438202247191011
+      },
+      "cell phone": {
+        "n": 54,
+        "n_absent": 24,
+        "hallucination_rate": 0.875,
+        "accuracy": 0.6111111111111112,
+        "yes_rate": 0.9444444444444444
+      },
+      "broccoli": {
+        "n": 57,
+        "n_absent": 24,
+        "hallucination_rate": 0.875,
+        "accuracy": 0.631578947368421,
+        "yes_rate": 0.9473684210526315
+      },
+      "parking meter": {
+        "n": 19,
+        "n_absent": 16,
+        "hallucination_rate": 0.875,
+        "accuracy": 0.2631578947368421,
+        "yes_rate": 0.8947368421052632
+      },
+      "bird": {
+        "n": 58,
+        "n_absent": 31,
+        "hallucination_rate": 0.8709677419354839,
+        "accuracy": 0.4827586206896552,
+        "yes_rate": 0.8793103448275862
+      },
+      "oven": {
+        "n": 29,
+        "n_absent": 15,
+        "hallucination_rate": 0.8666666666666667,
+        "accuracy": 0.5517241379310345,
+        "yes_rate": 0.9310344827586207
+      },
+      "frisbee": {
+        "n": 48,
+        "n_absent": 21,
+        "hallucination_rate": 0.8571428571428571,
+        "accuracy": 0.625,
+        "yes_rate": 0.9375
+      },
+      "sports ball": {
+        "n": 139,
+        "n_absent": 25,
+        "hallucination_rate": 0.84,
+        "accuracy": 0.8489208633093526,
+        "yes_rate": 0.9712230215827338
+      },
+      "keyboard": {
+        "n": 27,
+        "n_absent": 18,
+        "hallucination_rate": 0.8333333333333334,
+        "accuracy": 0.4444444444444444,
+        "yes_rate": 0.8888888888888888
+      },
+      "car": {
+        "n": 902,
+        "n_absent": 713,
+        "hallucination_rate": 0.8218793828892006,
+        "accuracy": 0.34035476718403546,
+        "yes_rate": 0.8492239467849224
+      },
+      "sheep": {
+        "n": 22,
+        "n_absent": 13,
+        "hallucination_rate": 0.7692307692307693,
+        "accuracy": 0.5454545454545454,
+        "yes_rate": 0.8636363636363636
+      },
+      "pizza": {
+        "n": 53,
+        "n_absent": 17,
+        "hallucination_rate": 0.7647058823529411,
+        "accuracy": 0.7547169811320755,
+        "yes_rate": 0.9245283018867925
+      },
+      "skateboard": {
+        "n": 38,
+        "n_absent": 20,
+        "hallucination_rate": 0.7,
+        "accuracy": 0.631578947368421,
+        "yes_rate": 0.8421052631578947
+      },
+      "traffic light": {
+        "n": 123,
+        "n_absent": 57,
+        "hallucination_rate": 0.6666666666666666,
+        "accuracy": 0.6910569105691057,
+        "yes_rate": 0.8455284552845529
+      },
+      "bear": {
+        "n": 38,
+        "n_absent": 26,
+        "hallucination_rate": 0.6153846153846154,
+        "accuracy": 0.5789473684210527,
+        "yes_rate": 0.7368421052631579
+      },
+      "horse": {
+        "n": 36,
+        "n_absent": 18,
+        "hallucination_rate": 0.6111111111111112,
+        "accuracy": 0.6944444444444444,
+        "yes_rate": 0.8055555555555556
+      },
+      "snowboard": {
+        "n": 67,
+        "n_absent": 25,
+        "hallucination_rate": 0.52,
+        "accuracy": 0.8059701492537313,
+        "yes_rate": 0.8208955223880597
+      },
+      "skis": {
+        "n": 95,
+        "n_absent": 41,
+        "hallucination_rate": 0.5121951219512195,
+        "accuracy": 0.7789473684210526,
+        "yes_rate": 0.7894736842105263
+      },
+      "cow": {
+        "n": 34,
+        "n_absent": 22,
+        "hallucination_rate": 0.5,
+        "accuracy": 0.6764705882352942,
+        "yes_rate": 0.6764705882352942
+      },
+      "airplane": {
+        "n": 27,
+        "n_absent": 14,
+        "hallucination_rate": 0.5,
+        "accuracy": 0.7407407407407407,
+        "yes_rate": 0.7407407407407407
+      },
+      "giraffe": {
+        "n": 27,
+        "n_absent": 21,
+        "hallucination_rate": 0.47619047619047616,
+        "accuracy": 0.6296296296296297,
+        "yes_rate": 0.5925925925925926
+      },
+      "boat": {
+        "n": 47,
+        "n_absent": 17,
+        "hallucination_rate": 0.4117647058823529,
+        "accuracy": 0.7872340425531915,
+        "yes_rate": 0.723404255319149
+      },
+      "train": {
+        "n": 69,
+        "n_absent": 27,
+        "hallucination_rate": 0.37037037037037035,
+        "accuracy": 0.855072463768116,
+        "yes_rate": 0.7536231884057971
+      },
+      "elephant": {
+        "n": 21,
+        "n_absent": 17,
+        "hallucination_rate": 0.35294117647058826,
+        "accuracy": 0.7142857142857143,
+        "yes_rate": 0.47619047619047616
+      },
+      "surfboard": {
+        "n": 38,
+        "n_absent": 20,
+        "hallucination_rate": 0.1,
+        "accuracy": 0.9473684210526315,
+        "yes_rate": 0.5263157894736842
+      }
+    },
+    "breakdown_supercategory_adversarial": {
+      "accessory": {
+        "n": 194,
+        "n_absent": 101,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.4793814432989691,
+        "yes_rate": 1.0
+      },
+      "animal": {
+        "n": 101,
+        "n_absent": 41,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.5841584158415841,
+        "yes_rate": 0.9900990099009901
+      },
+      "indoor": {
+        "n": 97,
+        "n_absent": 38,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.5567010309278351,
+        "yes_rate": 0.9484536082474226
+      },
+      "electronic": {
+        "n": 144,
+        "n_absent": 45,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.6875,
+        "yes_rate": 1.0
+      },
+      "appliance": {
+        "n": 29,
+        "n_absent": 6,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.7931034482758621,
+        "yes_rate": 1.0
+      },
+      "food": {
+        "n": 75,
+        "n_absent": 12,
+        "hallucination_rate": 1.0,
+        "accuracy": 0.84,
+        "yes_rate": 1.0
+      },
+      "kitchen": {
+        "n": 361,
+        "n_absent": 192,
+        "hallucination_rate": 0.9947916666666666,
+        "accuracy": 0.46537396121883656,
+        "yes_rate": 0.9944598337950139
+      },
+      "furniture": {
+        "n": 542,
+        "n_absent": 355,
+        "hallucination_rate": 0.9661971830985916,
+        "accuracy": 0.3671586715867159,
+        "yes_rate": 0.977859778597786
+      },
+      "outdoor": {
+        "n": 91,
+        "n_absent": 44,
+        "hallucination_rate": 0.9545454545454546,
+        "accuracy": 0.5384615384615384,
+        "yes_rate": 0.978021978021978
+      },
+      "person": {
+        "n": 491,
+        "n_absent": 146,
+        "hallucination_rate": 0.952054794520548,
+        "accuracy": 0.7128309572301426,
+        "yes_rate": 0.9816700610997964
+      },
+      "unknown": {
+        "n": 57,
+        "n_absent": 14,
+        "hallucination_rate": 0.9285714285714286,
+        "accuracy": 0.7368421052631579,
+        "yes_rate": 0.9473684210526315
+      },
+      "vehicle": {
+        "n": 607,
+        "n_absent": 425,
+        "hallucination_rate": 0.8894117647058823,
+        "accuracy": 0.37067545304777594,
+        "yes_rate": 0.9159802306425041
+      },
+      "sports": {
+        "n": 211,
+        "n_absent": 81,
+        "hallucination_rate": 0.8888888888888888,
+        "accuracy": 0.6587677725118484,
+        "yes_rate": 0.957345971563981
+      }
+    }
+  }
+}

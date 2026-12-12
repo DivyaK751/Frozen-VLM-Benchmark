@@ -399,3 +399,40 @@ SPOT=1 bash scripts/cloud/launch_vertex.sh run eval_e3_729 none -- python script
 
 Check the eval log's first line says `729 visual tokens`. Compare against E2 / E3 **seed 0** at 169 tokens, and label the slide as one
 seed, `image` mode only. On Spot preemption, re-run the identical command (it resumes); keep the repo unchanged between launches.
+
+### 11.1 What happened (Dec 8)
+
+Both tune runs passed at micro-batch 4 (pilot peak 20.29 GB for E2, 27.43 GB for E3 → worst case ≈ 23.4 / 31.7 GB), so E2-729 and
+E3-729 ran at **4 × 32** (effective batch 128, same as the 169-token runs).
+
+| Run | Final step loss | Training time | Peak memory | Notes |
+|---|---|---|---|---|
+| E1-729 | 2.74 (169: 2.96) | 5.5 h wall (02:39–08:11 UTC) | 23.5 GB | Spot preempted twice (resumed from steps 400 and 600); ~25K tokens/s |
+| E2-729 | 1.67 (169 seed 0: 1.70) | 2.08 h | 24.03 GB | no preemption |
+| E3-729 | 1.48 (169 seed 0: 1.49) | 3.48 h | 32.56 GB | no preemption |
+
+Eval took ~15 min per model (`eval_e2_729`, `eval_e3_729`; outputs in `$G/eval/e{2,3}_729_seed0/image/`, metrics copied to
+`results/eval_metrics/`).
+
+### 11.2 Results: 169 vs 729 tokens (seed 0, `image` mode, full test sets)
+
+Accuracy, with the share of unparseable answers (format failures, scored wrong) in brackets.
+
+| Model | Tokens | ScienceQA | TextVQA | POPE acc | POPE F1 | POPE yes-rate |
+|---|---|---|---|---|---|---|
+| E2 | 169 | 34.4% (35%) | 6.8% (12%) | 31.2% (36%) | 0.458 | 0.62 |
+| E2 | **729** | **55.9%** (0%) | **16.2%** (3%) | 25.5% (43%) | 0.388 | 0.55 |
+| E3 | 169 | 27.5% (47%) | 1.3% (17%) | 50.3% (0%) | 0.668 | 1.00 |
+| E3 | **729** | 29.9% (39%) | 5.9% (14%) | 54.1% (0%) | 0.684 | 0.95 |
+
+- **ScienceQA / TextVQA: 729 tokens helps both, E2 by far the most** (+21.5 and +9.4 points). Much of E2's ScienceQA gain is format:
+  failures fall from 35% to 0%, so nearly every answer becomes a scoreable letter. At 169 tokens, matching the option text already lifts
+  E2 to 0.532 (§8.4.1), close to E2-729's strict 0.559, so the ScienceQA gain is mostly format, not better image understanding.
+  E3 gains little and still fails the format often.
+- **POPE: no hallucination gain.** E3 still answers "yes" to 95% of questions, so its 54% is near chance. E2-729 gets *worse*: 43% of its
+  answers are a sentence ("There is a person in the image.") or a noun ("Snowboarding") instead of yes/no; on the answers that are yes/no
+  its accuracy is 44.5% (F1 0.60), still at chance.
+- Training loss barely moves with 4.3× the tokens (E2 1.70 → 1.67, E3 1.49 → 1.48); the eval differences come mostly from answer format.
+- **Caveat:** one seed per configuration. For scale, the two 169-token E2 seeds differ by under 1 point on ScienceQA (mean 0.341, seed 0 0.344).
+
+Figure for the slide: `results/figures/tokens_169_vs_729.png` (`python scripts/plot_tokens.py`).
