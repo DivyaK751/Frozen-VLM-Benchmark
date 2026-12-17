@@ -63,7 +63,9 @@ CPU is enough.
 | Fig. loss curves by LoRA rank | `results/figures/loss_rank.{png,svg}` | No (reads the training logs) |
 | POPE table (H2, H3) | `results/pope_analysis.{txt,json}` | No from saved answers; **Yes** to regenerate them |
 | ScienceQA / TextVQA table (H1, H3, rank) | `results/sqa_textvqa_analysis.{txt,json}` | No from saved answers; **Yes** to regenerate them |
-| 169 vs 729 tokens table and figure | `results/eval_metrics/*.json`, `results/figures/tokens_169_vs_729*.{png,svg}` | No for the figure; **Yes** for training and evaluation |
+| Fig. main results, lenient vs strict per model | `results/figures/results_bars.{pdf,png}` | No |
+| 169 vs 729 tokens table, strict and lenient with paired CIs | `results/tokens_729_analysis.txt` | No from saved answers; **Yes** to regenerate them |
+| 169 vs 729 tokens slide figure | `results/eval_metrics/*.json`, `results/figures/tokens_169_vs_729*.{png,svg}` | No for the figure; **Yes** for training and evaluation |
 
 ### 3.1 Training (GPU)
 
@@ -117,7 +119,13 @@ cp ../eval_local/pope_analysis.json results/
 python scripts/analyze_sqa_textvqa.py --eval_dir ../eval_local > results/sqa_textvqa_analysis.txt
 cp ../eval_local/sqa_textvqa_analysis.json results/
 
-# 169 vs 729 figure: reads the committed results/eval_metrics/*.json (copies of each run's image/metrics.json)
+# Main results figure (lenient bars with CIs, strict diamonds): numbers copied from the two analysis outputs above
+python scripts/make_fig_results.py
+
+# 169 vs 729 table: strict and lenient scores, paired 729 - 169 differences with 95% CIs
+python scripts/analyze_tokens_729.py --eval_dir ../eval_local > results/tokens_729_analysis.txt
+
+# 169 vs 729 slide figure: reads the committed results/eval_metrics/*.json (copies of each run's image/metrics.json)
 python scripts/plot_tokens.py
 
 # Loss-curve figures: copy the training logs first
