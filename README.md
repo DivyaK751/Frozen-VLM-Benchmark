@@ -46,7 +46,7 @@ the sources below.
 | Stage 1 data | [liuhaotian/LLaVA-Pretrain](https://huggingface.co/datasets/liuhaotian/LLaVA-Pretrain) (`blip_laion_cc_sbu_558k.json`, `images.zip`) |
 | Stage 2 data | [liuhaotian/LLaVA-Instruct-150K](https://huggingface.co/datasets/liuhaotian/LLaVA-Instruct-150K) + [COCO train2017 images](http://images.cocodataset.org/zips/train2017.zip) |
 | Benchmarks | [lmms-lab/ScienceQA](https://huggingface.co/datasets/lmms-lab/ScienceQA) (`ScienceQA-IMG`, test), [lmms-lab/textvqa](https://huggingface.co/datasets/lmms-lab/textvqa) (validation), [lmms-lab/POPE](https://huggingface.co/datasets/lmms-lab/POPE) (test), all downloaded automatically |
-| Trained weights, training logs, per-question eval outputs | Google Cloud bucket `gs://build-a-small-vlm-data/` (`runs/<run>/final/` = `projector.pt` + `lora/`; `runs/<run>/train_log.jsonl`; `eval/<name>/<mode>/<benchmark>.jsonl`). **Access is limited to project members.** |
+| Trained weights, training logs, per-question eval outputs | Google Cloud bucket `gs://build-a-small-vlm-data/` (`runs/<run>/final/` = `projector.pt` + `lora/`; `runs/<run>/train_log.jsonl`; `eval/<name>/<mode>/<benchmark>.jsonl`). **Access is limited to project members.** The files in results/ are the committed outputs of the §3.3 commands, so every table and figure can be checked without bucket access. | 
 
 No model weights, credentials or datasets are committed. `results/` holds only the small derived outputs: analysis text and JSON,
 metrics and figures.
@@ -69,7 +69,7 @@ CPU is enough.
 
 ### 3.1 Training (GPU)
 
-Every run is 1 epoch with an effective batch of 128 (1,232 steps for Stage 2). On a local GPU:
+Every run is 1 epoch: Stage 1 uses an effective batch of 256 (2,180 steps), Stage 2 an effective batch of 128 (1,232 steps). On a local GPU:
 
 ```bash
 python scripts/train.py --config configs/e1_stage1.json                                    # E1 (Stage 1)
@@ -84,7 +84,7 @@ python scripts/train.py --config configs/e3_stage2_lora.json --lora_rank 64 --lo
 ```
 
 729-token variant: the same commands with `configs/e1_stage1_729.json`, `e2_stage2_projector_729.json` and `e3_stage2_lora_729.json`
-(seed 0). Each Stage 2 run starts from the 729-token E1 projector. The runs used `--micro_batch_size 4 --grad_accum 32`.
+(seed 0). Each Stage 2 run starts from the 729-token E1 projector. The runs used `E1-729 used micro-batch 8 × 32; E2-729 and E3-729 used --micro_batch_size 4 --grad_accum 32`.
 
 On Vertex AI, wrap each command as `SPOT=1 bash scripts/cloud/launch_vertex.sh run NAME DATA -- <command>`
 ([GCP_RUNBOOK.md](GCP_RUNBOOK.md); the exact commands used are in [E1_E2_IMPLEMENTATION.md](E1_E2_IMPLEMENTATION.md) §6.2 and §11).
