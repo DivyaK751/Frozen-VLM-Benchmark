@@ -84,7 +84,7 @@ python scripts/train.py --config configs/e3_stage2_lora.json --lora_rank 64 --lo
 ```
 
 729-token variant: the same commands with `configs/e1_stage1_729.json`, `e2_stage2_projector_729.json` and `e3_stage2_lora_729.json`
-(seed 0). Each Stage 2 run starts from the 729-token E1 projector. The runs used `E1-729 used micro-batch 8 × 32; E2-729 and E3-729 used --micro_batch_size 4 --grad_accum 32`.
+(seed 0). Each Stage 2 run starts from the 729-token E1 projector. E1-729 runs with its config as is (micro-batch 8 × 32); E2-729 and E3-729 add `--micro_batch_size 4 --grad_accum 32`.
 
 On Vertex AI, wrap each command as `SPOT=1 bash scripts/cloud/launch_vertex.sh run NAME DATA -- <command>`
 ([GCP_RUNBOOK.md](GCP_RUNBOOK.md); the exact commands used are in [E1_E2_IMPLEMENTATION.md](E1_E2_IMPLEMENTATION.md) §6.2 and §11).
